@@ -6,8 +6,8 @@ BASE_DIR=Path(__file__).resolve().parent.parent
 K=BASE_DIR/'secret.txt'
 if not K.exists(): K.write_text(secrets.token_urlsafe(50))
 SECRET_KEY=K.read_text()
-DEBUG=os.environ.get('DEBUG')=='False'
-ALLOWED_HOSTS=['localhost','127.0.0.1','.pythonanywhere.com']
+DEBUG=os.environ.get('DEBUG')=='True'
+ALLOWED_HOSTS=['localhost','127.0.0.1','.onrender.com']
 INSTALLED_APPS=['django.contrib.'+a for a in 'admin auth contenttypes sessions messages staticfiles'.split()]+['core']
 MIDDLEWARE=[
     'django.middleware.security.SecurityMiddleware',
