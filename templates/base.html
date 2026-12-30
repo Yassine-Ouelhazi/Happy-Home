@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Happy Home</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{font-family:'DM Sans',system-ui;margin:0;background:#f8f8f6;color:#173029}a{color:inherit;text-decoration:none}
+header{display:flex;gap:24px;align-items:center;padding:14px 50px;background:#fff;border-bottom:1px solid #e6e9e7}nav{display:flex;gap:6px;margin:auto}nav a{padding:10px 16px;border-radius:10px}nav a:hover,nav .on{background:#e1f2ea;color:#11775a}
+main{padding:0 50px 90px}a.btn,button{background:#fff;border:1px solid #dde3e0;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer;display:inline-block;margin:2px}.pri,form button{background:#11775a!important;color:#fff}.on.btn{background:#e1f2ea}
+.hero{margin:0 -50px;padding:28px 50px 60px;background:linear-gradient(100deg,#eef7ee 45%,#d9f1f6);position:relative;min-height:190px}.hero h1{margin:0 0 12px;font-size:36px}.house{position:absolute;right:80px;bottom:25px;font-size:110px}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ffe3cf;border:2px solid #fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:-36px;position:relative}.box{background:#fff;border:1px solid #e6e9e7;border-radius:14px;padding:18px;box-shadow:0 2px 6px #0000000d}.box b{display:block;font-size:26px}
+.row{display:flex;gap:16px;overflow-x:auto;align-items:flex-start;position:relative;padding:8px 0}.col{flex:1;min-width:240px;border-radius:16px;padding:12px;background:color-mix(in srgb,var(--c,#16806a) 10%,#fff)}
+.card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0001;cursor:pointer}.card b.n{font-size:18px}.tag{font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,#fff)}
+.bar{height:6px;border-radius:6px;background:#eef0ef;margin:8px 0}.bar i{display:block;height:100%;border-radius:6px;background:var(--c,#11775a)}.green{color:#11775a}.red{color:#c0392b}
+dialog{border:0;border-radius:16px;width:92%;max-width:440px}input,select,textarea{width:100%;padding:9px;border:1px solid #dde3e0;border-radius:10px;font:inherit}.tools input,.tools select{width:auto}
+#ln{position:absolute;inset:0;pointer-events:none;overflow:visible}
+@media(max-width:700px){header,main{padding-left:16px;padding-right:16px}.hero{margin:0 -16px;padding:18px 16px 50px}.house{right:10px;top:8px;bottom:auto;font-size:64px}.stats{grid-template-columns:1fr 1fr;gap:8px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;justify-content:space-around;z-index:5;border-top:1px solid #e6e9e7}.col{flex:0 0 85%}}</style>
+<header><a href="/"><b>🏡 Happy Home</b></a><nav>{% if home %}<a href="/h/{{home.pk}}/">▥ {{L.board}}</a><a href="/h/{{home.pk}}/insights/">📈 {{L.insights}}</a><a href="/h/{{home.pk}}/family/">👪 {{L.family}}</a>{% if manage %}<a href="#" data-pop="/h/{{home.pk}}/edit/">⚙ {{L.settings}}</a>{% endif %}{% endif %}</nav><a href="/lang/{% if request.session.lang == 'fr' %}en/">EN{% else %}fr/">FR{% endif %}</a>{% if user.is_authenticated %}<form method="post" action="/logout/">{% csrf_token %}<button>{{user.username}} · {{L.logout}}</button></form>{% endif %}</header>
+<main>{% block body %}{% endblock %}</main><dialog id="d"></dialog>
+<script>const d=document.getElementById('d');let url;
+async function pop(u){url=u;show(await (await fetch(u)).text())}
+function show(t){d.innerHTML=new DOMParser().parseFromString(t,'text/html').querySelector('#f').innerHTML;d.open||d.showModal()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pop]');if(a){e.preventDefault();pop(a.dataset.pop)}if(e.target.matches('.x'))d.close()});
+d.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.main'))return;e.preventDefault();const res=await fetch(url,{method:'POST',body:new FormData(f)});res.redirected?location.href=res.url:show(await res.text())});
+document.addEventListener('dragstart',e=>e.target.dataset?.stream&&e.dataTransfer.setData('text',e.target.dataset.stream));
+document.addEventListener('dragover',e=>e.target.closest('[data-need]')&&e.preventDefault());
+document.addEventListener('drop',e=>{const n=e.target.closest('[data-need]');if(n){e.preventDefault();pop(`${location.pathname}allocation/new/?need=${n.dataset.need}&stream=${e.dataTransfer.getData('text')}`)}});</script>
+<script>
+d.addEventListener('change',async e=>{if(e.target.name!=='label')return;const m=url.match(/(\/h\/\d+\/)(\w+)\/new/);if(!m)return;
+ const j=await(await fetch(m[1]+m[2]+'/similar/?q='+encodeURIComponent(e.target.value))).json();d.querySelector('#sim')?.remove();if(!j.items.length)return;
+ const s=document.createElement('select');s.id='sim';s.add(new Option('≈ …',''));j.items.forEach((o,i)=>s.add(new Option(o.label+' ('+o.by+')',i)));e.target.after(s);
+ s.onchange=async()=>{const o=j.items[s.value];if(!o)return;if(!o.voted){if(j.auto)alert(o.label+' ('+o.by+'): vote ✓');else if(!confirm(o.label+' ('+o.by+'): vote?'))return;
+ await fetch(m[1]+m[2]+'/'+o.id+'/vote/',{method:'POST',headers:{'X-CSRFToken':d.querySelector('[name=csrfmiddlewaretoken]').value}})}location.reload()}});
+function links(){const r=document.querySelector('#kb');if(!r)return;const s=r.querySelector('#ln');s.innerHTML='';if(!r.dataset.on)return;const R=r.getBoundingClientRect();
+ r.querySelectorAll('[data-links]').forEach(n=>n.dataset.links.split(';').filter(Boolean).forEach(l=>{const[i,a]=l.split(':'),f=r.querySelector(`[data-stream="${i}"]`);if(!f)return;const A=f.getBoundingClientRect(),B=n.getBoundingClientRect(),x=A.right-R.left+r.scrollLeft,y=A.top-R.top+40,X=B.left-R.left+r.scrollLeft,Y=B.top-R.top+40;
+ s.innerHTML+=`<path d="M${x} ${y}L${X} ${Y}" stroke="#11775a" stroke-dasharray="6 5" fill="none"/><circle cx="${X}" cy="${Y}" r="4"/><text x="${(x+X)/2}" y="${(y+Y)/2-4}" font-size="11">«money» ${a} «time» ${n.dataset.time} «deadline» ${n.dataset.end}</text>`}))}
+document.querySelector('#lb')?.addEventListener('click',()=>{const r=document.querySelector('#kb');r.dataset.on=r.dataset.on?'':'1';links()});addEventListener('resize',links);
+document.querySelector('#q')?.addEventListener('input',e=>document.querySelectorAll('[data-need]').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
+</script>

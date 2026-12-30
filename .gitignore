@@ -1,0 +1,6 @@
+db.sqlite3
+media/
+secret.txt
+__pycache__/
+docs/
+.vscode/

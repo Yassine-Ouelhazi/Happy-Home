@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<div id="f"><form class="main" method="post" enctype="multipart/form-data">{% csrf_token %}{{form.as_p}}<button>{{L.save}}</button> <button type="button" class="x">{{L.cancel}}</button></form>
+{% if obj %}<form method="post" action="/h/{{home.pk}}/{{kind}}/{{obj.pk}}/hide/">{% csrf_token %}<button>{{L.hide}}</button></form>{% endif %}</div>{% endblock %}

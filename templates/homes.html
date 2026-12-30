@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<h2>{{L.homes}}</h2><div class="row">{% for h in homes %}<a class="col" href="/h/{{h.pk}}/">{% if h.bg_img %}<img src="{{h.bg_img.url}}" width="200">{% endif %}<h3>{{h.label}}</h3></a>{% endfor %}<button data-pop="/h/new/">+ {{L.new}}</button></div>{% endblock %}

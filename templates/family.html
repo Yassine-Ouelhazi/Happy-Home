@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h2>{{L.family}}</h2><div class="row">{% for p in persons %}<a href="#" class="box" data-pop="/h/{{home.pk}}/person/{{p.pk}}/">{% if p.sex == 'female' %}👩{% else %}👨{% endif %}<b>{{p.name}}</b>{{p.role}}</a>{% endfor %}<button data-pop="/h/{{home.pk}}/person/new/">+ {{L.person}}</button></div>
+<h3>{{L.goal}}</h3>{% for g in goals %}<button data-pop="/h/{{home.pk}}/goal/{{g.pk}}/">◎ {{g.label}}</button>{% endfor %}<h3>{{L.category}}</h3>{% for c in cats %}<button style="border-color:{{c.color}}" data-pop="/h/{{home.pk}}/category/{{c.pk}}/">{{c.label}}</button>{% endfor %}
+<form method="post">{% csrf_token %}<p><button>{{L.auto}}: {{user.auto_vote|yesno:"ON,OFF"}}</button></p></form>{% endblock %}
